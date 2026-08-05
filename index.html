@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CelisLegal · Repaso de Sociedades</title>
+<meta name="author" content="CelisLegal">
+<meta name="description" content="App de repaso de la Ley General de Sociedades — CelisLegal">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#58CC02;
+    --verde-h:#4CAF00;
+    --verde-oscuro:#3C8F00;
+    --rosa:#FF4F9A;
+    --rosa-h:#E63A85;
+    --rosa-oscuro:#C2185B;
+    --azul:#1CB0F6;
+    --azul-oscuro:#1899D6;
+    --dorado:#FFC800;
+    --dorado-oscuro:#E6AC00;
+    --rojo:#FF4B4B;
+    --rojo-oscuro:#E63E3E;
+    --fondo:#FFFFFF;
+    --gris-fondo:#F7F7F7;
+    --linea:#E5E5E5;
+    --texto:#3C3C3C;
+    --texto-suave:#8E8E8E;
+    --morado:#CE82FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Nunito',sans-serif;
+    background:var(--gris-fondo);
+    color:var(--texto);
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--fondo);position:relative;display:flex;flex-direction:column;}
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:14px;
+    padding:14px 16px;border-bottom:2px solid var(--linea);
+    position:sticky;top:0;background:var(--fondo);z-index:10;
+  }
+  .topbar .marca{font-weight:900;font-size:15px;letter-spacing:.02em;color:var(--rosa-oscuro);flex:1;}
+  .stat{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px;}
+  .stat.racha{color:#FF9600;}
+  .stat.gemas{color:var(--azul);}
+  .stat.corazones{color:var(--rojo);}
+  .icon{width:20px;height:20px;flex-shrink:0;}
+
+  /* ---------- PATH SCREEN ---------- */
+  .path-wrap{flex:1;padding:24px 20px 100px;}
+  .bloque-header{margin:28px 0 22px;text-align:center;}
+  .bloque-header:first-child{margin-top:4px;}
+  .bloque-eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--texto-suave);}
+  .bloque-title{font-size:17px;font-weight:900;color:var(--texto);margin-top:2px;}
+  .bloque-title.locked{color:var(--texto-suave);}
+
+  .nodos{display:flex;flex-direction:column;align-items:center;gap:26px;position:relative;}
+  .nodo{
+    width:68px;height:68px;border-radius:50%;
+    border:none;display:flex;align-items:center;justify-content:center;
+    position:relative;cursor:pointer;flex-shrink:0;
+    box-shadow:0 6px 0 var(--rosa-h);
+    background:var(--rosa);
+    transition:transform .08s;
+  }
+  .nodo:active{transform:translateY(4px);box-shadow:0 2px 0 var(--rosa-h);}
+  .nodo.done{background:var(--dorado);box-shadow:0 6px 0 var(--dorado-oscuro);}
+  .nodo.done:active{box-shadow:0 2px 0 var(--dorado-oscuro);}
+  .nodo.locked{background:#E5E5E5;box-shadow:0 6px 0 #CFCFCF;cursor:default;}
+  .nodo.locked:active{transform:none;}
+  .nodo svg{width:30px;height:30px;}
+  .nodo-label{
+    position:absolute;top:78px;left:50%;transform:translateX(-50%);
+    width:150px;text-align:center;font-size:12.5px;font-weight:800;color:var(--texto);
+    line-height:1.25;
+  }
+  .nodo-wrap{position:relative;display:flex;flex-direction:column;align-items:center;margin-bottom:26px;}
+  .nodo-wrap:nth-child(odd) .nodo{margin-left:-70px;}
+  .nodo-wrap:nth-child(even) .nodo{margin-left:70px;}
+  .nodo-wrap:first-child{margin-left:0!important;}
+
+  .bloque-lock{
+    display:flex;align-items:center;gap:14px;background:var(--gris-fondo);
+    border:2px solid var(--linea);border-radius:16px;padding:16px 18px;margin:0 0 6px;
+  }
+  .bloque-lock .candado{
+    width:44px;height:44px;border-radius:50%;background:#E5E5E5;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .bloque-lock .txt{font-size:13px;color:var(--texto-suave);font-weight:700;line-height:1.4;}
+  .bloque-lock .txt b{color:var(--texto);display:block;font-size:14px;margin-bottom:2px;}
+
+  /* ---------- LESSON SCREEN ---------- */
+  .lesson{display:none;flex-direction:column;flex:1;}
+  .lesson.activa{display:flex;}
+  .lesson-top{display:flex;align-items:center;gap:14px;padding:16px;}
+  .cerrar{width:24px;height:24px;cursor:pointer;color:var(--texto-suave);flex-shrink:0;}
+  .barra-progreso{flex:1;height:14px;background:var(--linea);border-radius:8px;overflow:hidden;}
+  .barra-progreso i{display:block;height:100%;background:var(--verde);border-radius:8px;transition:width .35s ease;width:0%;}
+  .vida{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--rojo);font-size:14px;flex-shrink:0;}
+
+  .tarjeta{flex:1;display:flex;flex-direction:column;padding:8px 24px 24px;overflow-y:auto;}
+  .badge{
+    display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    padding:4px 10px;border-radius:20px;margin-bottom:14px;align-self:flex-start;
+  }
+  .badge.lgs{background:#FFE3EF;color:var(--rosa-oscuro);}
+  .badge.igj{background:#E1F5FE;color:var(--azul-oscuro);}
+  .badge.uif{background:#FFF3D6;color:var(--dorado-oscuro);}
+  .badge.dppj{background:#F5E8FF;color:#8E3FCE;}
+  .badge.apunte{background:#EEEEEE;color:var(--texto-suave);}
+
+  .consigna{font-size:20px;font-weight:900;line-height:1.32;margin-bottom:22px;}
+  .apunte-texto{font-size:15.5px;line-height:1.65;color:var(--texto);}
+  .apunte-texto b{color:var(--rosa-oscuro);}
+
+  .opciones{display:flex;flex-direction:column;gap:11px;margin-top:auto;}
+  .opcion{
+    text-align:left;font-family:inherit;font-size:15.5px;font-weight:700;color:var(--texto);
+    background:var(--fondo);border:2px solid var(--linea);border-radius:14px;
+    padding:15px 16px;cursor:pointer;transition:background .1s,border-color .1s;
+  }
+  .opcion:active{background:var(--gris-fondo);}
+  .opcion.vf{text-align:center;}
+  .opciones.dos-col{flex-direction:row;}
+  .opciones.dos-col .opcion{flex:1;}
+
+  .opcion.correcta{background:#D7FFB8;border-color:var(--verde);color:var(--verde-oscuro);}
+  .opcion.incorrecta{background:#FFDFE0;border-color:var(--rojo);color:var(--rojo-oscuro);}
+  .opcion[disabled]{cursor:default;}
+
+  .pie-feedback{
+    position:sticky;bottom:0;padding:18px 24px 22px;margin:0 -24px -24px;
+    display:none;flex-direction:column;gap:12px;
+  }
+  .pie-feedback.mostrar{display:flex;}
+  .pie-feedback.ok{background:#D7FFB8;}
+  .pie-feedback.mal{background:#FFDFE0;}
+  .sello-linea{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;}
+  .sello-linea.ok{color:var(--verde-oscuro);}
+  .sello-linea.mal{color:var(--rojo-oscuro);}
+  .explicacion{font-size:14px;line-height:1.5;color:var(--texto);}
+  .explicacion b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-suave);margin-bottom:3px;}
+
+  .btn-grande{
+    font-family:inherit;font-weight:900;font-size:15.5px;letter-spacing:.02em;text-transform:uppercase;
+    border:none;border-radius:14px;padding:16px;cursor:pointer;width:100%;color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,.15);
+  }
+  .btn-grande:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.15);}
+  .btn-grande.verde{background:var(--rosa);box-shadow:0 4px 0 var(--rosa-h);}
+  .btn-grande.gris{background:#E5E5E5;color:var(--texto-suave);box-shadow:0 4px 0 #CFCFCF;}
+  .btn-grande[disabled]{opacity:.5;pointer-events:none;}
+
+  .tarjeta-btn{margin-top:24px;}
+
+  /* ---------- RESULT SCREEN ---------- */
+  .resultado{display:none;flex-direction:column;align-items:center;flex:1;padding:50px 28px 30px;text-align:center;}
+  .resultado.activa{display:flex;}
+  .resultado .medalla{width:96px;height:96px;margin-bottom:18px;}
+  .resultado h1{font-size:24px;font-weight:900;margin-bottom:6px;}
+  .resultado p{color:var(--texto-suave);font-weight:700;font-size:14px;margin-bottom:28px;}
+  .stats-final{display:flex;gap:14px;margin-bottom:32px;width:100%;}
+  .stat-card{flex:1;background:var(--gris-fondo);border-radius:14px;padding:16px 8px;}
+  .stat-card .num{font-size:22px;font-weight:900;}
+  .stat-card .lbl{font-size:11px;font-weight:800;color:var(--texto-suave);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+  .stat-card.xp .num{color:var(--dorado-oscuro);}
+  .stat-card.racha .num{color:#FF9600;}
+  .stat-card.aciertos .num{color:var(--verde-oscuro);}
+  .repasar-lista{width:100%;text-align:left;margin-bottom:28px;}
+  .repasar-lista h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--texto-suave);margin-bottom:10px;}
+  .repasar-lista li{font-size:14px;font-weight:700;padding:9px 0;border-bottom:1px solid var(--linea);}
+
+  /* ---------- PERFIL ---------- */
+  .marca-wrap{display:flex;align-items:center;gap:9px;flex:1;cursor:pointer;}
+  .avatar-mini{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:12px;flex-shrink:0;}
+  #nombreTop{font-weight:900;font-size:14px;color:var(--texto);}
+  .profile{display:none;flex-direction:column;align-items:center;flex:1;padding:64px 28px 30px;text-align:center;}
+  .profile.activa{display:flex;}
+  .profile h1{font-size:22px;font-weight:900;margin-bottom:6px;}
+  .profile p{color:var(--texto-suave);font-weight:700;font-size:14px;margin-bottom:30px;}
+  .avatar-preview{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:30px;margin-bottom:26px;transition:background .15s;}
+  .input-nombre{width:100%;font-family:inherit;font-size:16px;font-weight:700;padding:15px 16px;border:2px solid var(--linea);border-radius:14px;margin-bottom:22px;text-align:center;color:var(--texto);}
+  .input-nombre:focus{outline:none;border-color:var(--rosa);}
+  .paleta{display:flex;gap:10px;justify-content:center;margin-bottom:34px;flex-wrap:wrap;}
+  .color-chip{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;padding:0;}
+  .color-chip.sel{border-color:var(--texto);}
+
+  /* ---------- TEMARIO (drawer lateral) ---------- */
+  .icon-btn{background:none;border:none;padding:4px;cursor:pointer;display:flex;align-items:center;color:var(--texto-suave);flex-shrink:0;}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;}
+  .overlay.abierto{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:86%;max-width:360px;background:#fff;z-index:21;transform:translateX(100%);transition:transform .25s ease;overflow-y:auto;padding:22px 20px;box-shadow:-8px 0 24px rgba(0,0,0,.12);}
+  .drawer.abierto{transform:translateX(0);}
+  .drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .drawer-header h2{font-size:18px;font-weight:900;}
+  .drawer-sub{font-size:12px;color:var(--texto-suave);font-weight:700;margin-bottom:22px;line-height:1.45;}
+  .temario-bloque{margin-bottom:16px;border:2px solid var(--linea);border-radius:14px;padding:14px 16px;}
+  .temario-bloque.activo{border-color:var(--rosa);}
+  .temario-bloque .tit{font-size:13.5px;font-weight:900;margin-bottom:3px;}
+  .temario-bloque .prog{font-size:11px;font-weight:800;color:var(--rosa-oscuro);margin-bottom:9px;}
+  .temario-bloque .prog.pend{color:var(--texto-suave);}
+  .temario-bloque ul{list-style:none;padding:0;margin:0;}
+  .temario-bloque li{font-size:12.5px;color:var(--texto);padding:3px 0;font-weight:700;}
+  .barra-mini{height:6px;background:var(--linea);border-radius:4px;overflow:hidden;margin-bottom:10px;}
+  .barra-mini i{display:block;height:100%;background:var(--rosa);}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- PERFIL -->
+  <div class="profile" id="profileScreen">
+    <div class="avatar-preview" id="avatarPreview">?</div>
+    <h1>Creá tu perfil</h1>
+    <p>Así identificamos tu racha y tu progreso en este dispositivo</p>
+    <input class="input-nombre" id="inputNombre" type="text" placeholder="Tu nombre" maxlength="30" oninput="actualizarPreviewIniciales()">
+    <div class="paleta" id="paletaColores"></div>
+    <button class="btn-grande verde" id="btnEmpezarPerfil" disabled onclick="confirmarPerfil()">Empezar</button>
+    <div style="margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--texto-suave);">by Bren Celis</div>
+  </div>
+
+  <!-- TOPBAR -->
+  <div class="topbar" id="topbar" style="display:none">
+    <div class="marca-wrap" onclick="abrirProgreso()">
+      <div class="avatar-mini" id="avatarMini"></div>
+      <span id="nombreTop"></span>
+    </div>
+    <div class="stat racha">
+      <svg class="icon" viewBox="0 0 24 24" fill="#FF9600"><path d="M12 2c-.3 3-2.5 4.5-4 6.5C6.5 10.8 6 12.6 6 14.2 6 18.5 8.9 22 12 22s6-3.5 6-7.8c0-2.8-1.5-5-3-7.2-.3 2-1.2 3-2 3.5C13.5 8.3 13 5.5 12 2z"/></svg>
+      <span id="rachaVal">0</span>
+    </div>
+    <div class="stat gemas">
+      <svg class="icon" viewBox="0 0 24 24" fill="#1CB0F6"><path d="M6 3h12l4 6-10 12L2 9l4-6z" opacity=".85"/></svg>
+      <span id="gemasVal">0</span>
+    </div>
+    <div class="stat corazones">
+      <svg class="icon" viewBox="0 0 24 24" fill="#FF4B4B"><path d="M12 21s-7.5-4.6-10-9.2C.5 8.5 2 5 5.5 5c2 0 3.4 1.1 4.2 2.3.3.4.5.9.7 1.3.2-.4.4-.9.7-1.3C11.9 6.1 13.3 5 15.3 5 18.8 5 20.3 8.5 19.8 11.8 17.3 16.4 12 21 12 21z"/></svg>
+      <span id="corazonesVal">5</span>
+    </div>
+    <button class="icon-btn" onclick="abrirBuscador()" aria-label="Buscar artículo">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button class="icon-btn" onclick="abrirTemario()" aria-label="Ver temario">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    </button>
+  </div>
+
+  <!-- PATH -->
+  <div class="path-wrap" id="pathScreen" style="display:none"></div>
+
+  <!-- LESSON -->
+  <div class="lesson" id="lessonScreen">
+    <div class="lesson-top">
+      <svg class="cerrar" onclick="salirLeccion()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      <div class="barra-progreso"><i id="barraProgreso"></i></div>
+      <div class="vida" id="vidaWrap">
+        <svg class="icon" viewBox="0 0 24 24" fill="#FF4B4B"><path d="M12 21s-7.5-4.6-10-9.2C.5 8.5 2 5 5.5 5c2 0 3.4 1.1 4.2 2.3.3.4.5.9.7 1.3.2-.4.4-.9.7-1.3C11.9 6.1 13.3 5 15.3 5 18.8 5 20.3 8.5 19.8 11.8 17.3 16.4 12 21 12 21z"/></svg>
+        <span id="vidaVal">5</span>
+      </div>
+    </div>
+    <div class="tarjeta" id="tarjetaContenido"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="resultado" id="resultScreen"></div>
+
+  <!-- PROGRESO -->
+  <div class="resultado" id="progressScreen"></div>
+
+  <!-- TEMARIO -->
+  <div class="overlay" id="overlay" onclick="cerrarTemario()"></div>
+  <div class="drawer" id="drawer"></div>
+
+</div>
+
+<script>
+/* ============ CONTENIDO VERIFICADO ============
+   Ley General de Sociedades 19.550 (t.o. 1984, texto según Ley 26.994 y Ley 27.077).
+   RG IGJ 15/2024 y modificatorias 2026. Res. UIF 112/2021. Disposiciones DPPJ (PBA).
+   Fuentes verificadas contra Boletín Oficial / SAIJ / gba.gob.ar/dppj al momento de construir esta app.
+   ================================================ */
+
+const LECCIONES = [
+{
+  id:'l1', titulo:'Concepto y elementos esenciales', badge:'lgs', badgeTxt:'LGS · Art. 1',
+  ejercicios:[
+    {tipo:'mc', pregunta:'Según el art. 1° LGS, ¿qué tiene que existir para que haya sociedad?',
+      opciones:['Organización + aportes + participar de beneficios y soportar pérdidas','Solo la affectio societatis entre los socios','Un contrato firmado ante escribano, sin más requisitos','El otorgamiento de personería por la IGJ'],
+      correcta:0,
+      explicacion:'El art. 1° exige que una o más personas, en forma organizada, se obliguen a aportar para producir o intercambiar bienes o servicios, participando de los beneficios y soportando las pérdidas.'},
+    {tipo:'vf', pregunta:'Una sociedad puede constituirse por una sola persona, sin importar el tipo social elegido.',
+      correcta:false,
+      explicacion:'Es falso porque dice "sin importar el tipo": solo dos vías admiten unipersonalidad, no cualquier tipo social. El art. 1° habilita la SA unipersonal (la "SAU" no es un tipo distinto, es una SA con un único accionista — art. 164). Fuera de la LGS, la Ley 27.349 también habilita la SAS unipersonal. Una SRL, colectiva o en comandita nunca pueden serlo.'},
+    {tipo:'mc', pregunta:'¿Qué otra restricción pone el art. 1° sobre la sociedad unipersonal?',
+      opciones:['No puede constituirse por otra sociedad unipersonal','No puede tener empleados en relación de dependencia','No puede fijar su sede en el interior del país','No puede modificar su objeto social'],
+      correcta:0,
+      explicacion:'El art. 1° dispone también que "la sociedad unipersonal no puede constituirse por una sociedad unipersonal", para evitar cadenas de unipersonalidad.'}
+  ]
+},
+{
+  id:'l2', titulo:'Sujeto de derecho y regularidad', badge:'lgs', badgeTxt:'LGS · Art. 2 y 7',
+  ejercicios:[
+    {tipo:'vf', pregunta:'La sociedad recién es sujeto de derecho cuando se inscribe en el Registro Público.',
+      correcta:false,
+      explicacion:'El art. 2° dice que "la sociedad es un sujeto de derecho" sin condicionarlo a la inscripción. Incluso las sociedades de la Sección IV, sin inscribir, tienen personalidad jurídica plena — lo que varía es el régimen de responsabilidad y oponibilidad, no la existencia del sujeto.'},
+    {tipo:'mc', pregunta:'Entonces, ¿qué efecto específico produce la inscripción registral del art. 7°?',
+      opciones:['Que la sociedad se considere regularmente constituida','Que la sociedad exista por primera vez como sujeto de derecho','Que el contrato social recién adquiera validez entre los socios','Ninguno: es un trámite optativo sin efectos'],
+      correcta:0,
+      explicacion:'El art. 7° dice: "La sociedad solo se considera regularmente constituida con su inscripción en el Registro Público." Regularidad y personalidad jurídica son dos cosas distintas.'},
+    {tipo:'vf', pregunta:'Una sociedad de la Sección IV (no inscripta) puede ser titular de bienes registrables a su nombre.',
+      correcta:true,
+      explicacion:'Desde la reforma de la Ley 26.994, las sociedades de la Sección IV pueden adquirir bienes registrables, acreditando ante el registro correspondiente su existencia y las facultades de quien actúa en su nombre.'}
+  ]
+},
+{
+  id:'l3', titulo:'Unipersonalidad: SA y SAS', badge:'lgs', badgeTxt:'LGS Art. 1 · Ley 27.349',
+  ejercicios:[
+    {tipo:'mc', pregunta:'Además de la SA, ¿qué otro tipo puede constituirse como sociedad unipersonal?',
+      opciones:['La SAS, por la Ley 27.349 de Apoyo al Capital Emprendedor','La SRL, sin ninguna condición adicional','La sociedad colectiva','Ninguno: solo la SA admite unipersonalidad'],
+      correcta:0,
+      explicacion:'La SAS unipersonal existe por fuera del texto de la LGS, habilitada por la Ley 27.349 (Título III). Es el error más común al repasar este tema: pensar que la SA es la única vía unipersonal.'},
+    {tipo:'vf', pregunta:'En una sociedad unipersonal, el capital debe integrarse totalmente en el acto constitutivo.',
+      correcta:true,
+      explicacion:'El art. 11 inc. 4° LGS lo exige expresamente para las sociedades unipersonales, a diferencia del régimen general que admite integración parcial en la constitución.'}
+  ]
+},
+{
+  id:'l4', titulo:'Atipicidad y Sección IV', badge:'lgs', badgeTxt:'LGS · Art. 17 y 21-25',
+  ejercicios:[
+    {tipo:'mc', pregunta:'¿Qué pasa con una sociedad que omite un requisito esencial tipificante?',
+      opciones:['Se rige por las normas de la Sección IV (arts. 21 a 26)','Es nula de nulidad absoluta y debe liquidarse','Se transforma automáticamente en sociedad colectiva','No puede subsanarse bajo ninguna circunstancia'],
+      correcta:0,
+      explicacion:'El art. 17 remite a la Sección IV para las sociedades atípicas o que omiten requisitos esenciales: no hay nulidad automática, hay un régimen especial y subsanable.'},
+    {tipo:'vf', pregunta:'Una sociedad de la Sección IV puede subsanarse en cualquier momento durante su plazo de duración.',
+      correcta:true,
+      explicacion:'El art. 25 habilita la subsanación en cualquier tiempo durante la vida de la sociedad, a iniciativa de la sociedad o de cualquier socio si no hay acuerdo unánime.'}
+  ]
+},
+{
+  id:'l5', titulo:'Socios herederos menores', badge:'lgs', badgeTxt:'LGS · Art. 28',
+  ejercicios:[
+    {tipo:'mc', pregunta:'Si en una sucesión hay herederos menores de edad, ¿en qué tipo social deben incorporarse forzosamente según el art. 28?',
+      opciones:['SA o SRL, con responsabilidad limitada al aporte','Sociedad colectiva, sin restricciones','Cualquier tipo social a elección del resto de los socios','Sociedad de hecho, hasta que el menor sea mayor de edad'],
+      correcta:0,
+      explicacion:'El art. 28 obliga a que los herederos menores, incapaces o con capacidad restringida solo puedan ser socios con responsabilidad limitada: el contrato debe prever ese tipo o transformarse en él, precisamente para proteger su patrimonio.'}
+  ]
+},
+{
+  id:'l6', titulo:'Normativa vigente: IGJ, UIF y DPPJ', badge:'igj', badgeTxt:'Actualización normativa',
+  ejercicios:[
+    {tipo:'apunte', badge:'igj', badgeTxt:'IGJ', texto:'Desde el <b>16/07/2024</b> (BO), la <b>RG IGJ 15/2024</b> aprobó las nuevas "Normas de la IGJ", que sustituyeron a la RG 7/2015. Entró en vigencia el <b>1° de noviembre de 2024</b>. En 2026 fue modificada varias veces — todas verificadas contra Boletín Oficial: RG 1/2026 (garantía de administradores), RG 3/2026 (documentación de administradores), RG 4/2026 (sociedades extranjeras), <b>RG 5/2026</b> (elimina copias en papel, "Plancha de Inscripción Digital", vigente desde 3/06/2026), <b>RG 6/2026</b> (prórroga de la moratoria de balances adeudados hasta 31/12/2026), y <b>RG 7/2026 y 9/2026</b> (crean el SODA — Sistema Online de Documentación Abierta — y reforman la presentación de estados contables). Regla de oficio: antes de cada trámite, verificar si hubo una RG posterior que toque el artículo puntual que estás usando.'},
+    {tipo:'mc', pregunta:'¿Desde cuándo rige la RG IGJ 15/2024, que reemplazó a la RG 7/2015?',
+      opciones:['1° de noviembre de 2024','16 de julio de 2024 (mismo día de su publicación)','1° de enero de 2025','Todavía no entró en vigencia'],
+      correcta:0,
+      explicacion:'Se publicó el 16/07/2024 pero su entrada en vigencia fue diferida al 1° de noviembre de 2024.'},
+    {tipo:'apunte', badge:'uif', badgeTxt:'UIF', texto:'La <b>Res. UIF 112/2021</b> es la que define "beneficiario final" para todos los sujetos obligados (incluida la IGJ, que adoptó ese mismo criterio). El umbral de participación es el <b>10%</b> del capital o los derechos de voto — antes de esta resolución era el 20%. Este umbral sigue vigente y sin cambios. Lo más reciente es la <b>Res. UIF 37/2026</b> (14/04/2026): digitaliza por completo la registración de sujetos obligados — incluidos escribanos — a través del sistema SRO+, con declaración jurada detallada de beneficiarios finales. Ojo con la AFIP: usa un criterio propio, sin umbral fijo salvo para PLC (2%), así que no son intercambiables.'},
+    {tipo:'mc', pregunta:'Según la Res. UIF 112/2021, ¿desde qué porcentaje de capital o derechos de voto se considera beneficiario final a una persona humana?',
+      opciones:['10%','20%','5%','25%'],
+      correcta:0,
+      explicacion:'La resolución bajó el umbral histórico del 20% al 10%, además de incorporar el criterio de "control final por otros medios" cuando no hay un titular claro de ese porcentaje.'},
+    {tipo:'apunte', badge:'dppj', badgeTxt:'DPPJ', texto:'Si trabajás con entidades de la <b>Provincia de Buenos Aires</b>, la DPPJ profundizó la digitalización: desde el <b>01/08/2025</b> (Disp. 306/2025) la mayoría de los trámites de personas jurídicas son exclusivamente digitales, y desde el <b>1° de junio de 2026</b> (Disp. 19/2026) también la documentación asamblearia y los procesos de normalización de asociaciones civiles, fundaciones y mutuales pasaron a tramitación remota obligatoria.'},
+    {tipo:'vf', pregunta:'Desde el 1° de junio de 2026 rige en la DPPJ una normativa (Disp. 19/2026) que exige tramitación digital para documentación asamblearia y procesos de normalización.',
+      correcta:true,
+      explicacion:'Correcto. Es la continuación del proceso de despapelización que había arrancado con las Disposiciones 44/21 y 306/25.'}
+  ]
+}
+];
+
+/* ============ PROGRESO PERSISTENTE ============ */
+const INTERVALO_CORAZON = 2*60*60*1000; // 1 corazón cada 2 horas
+let progreso = { completadas:[], racha:0, gemas:0, ultimaFecha:null, corazones:5, proximoCorazon:null, falladas:{} };
+
+async function cargarProgreso(){
+  try{
+    const guardado = localStorage.getItem('progreso-sociedades-duo');
+    if(guardado) progreso = JSON.parse(guardado);
+  }catch(e){ /* sin datos previos o navegador sin localStorage: se usa el estado por defecto */ }
+  if(progreso.corazones===undefined) progreso.corazones = 5;
+  if(!progreso.falladas) progreso.falladas = {};
+  recalcularCorazones();
+  guardarProgreso();
+  renderTopbar();
+}
+async function guardarProgreso(){
+  try{ localStorage.setItem('progreso-sociedades-duo', JSON.stringify(progreso)); }catch(e){}
+}
+function recalcularCorazones(){
+  const ahora = Date.now();
+  if(progreso.corazones < 5){
+    if(!progreso.proximoCorazon) progreso.proximoCorazon = ahora + INTERVALO_CORAZON;
+    while(progreso.corazones < 5 && ahora >= progreso.proximoCorazon){
+      progreso.corazones++;
+      progreso.proximoCorazon += INTERVALO_CORAZON;
+    }
+    if(progreso.corazones >= 5) progreso.proximoCorazon = null;
+  }
+}
+function perderCorazon(){
+  vidaLeccion = Math.max(0, vidaLeccion-1);
+  progreso.corazones = vidaLeccion;
+  if(progreso.corazones < 5 && !progreso.proximoCorazon){
+    progreso.proximoCorazon = Date.now() + INTERVALO_CORAZON;
+  }
+  guardarProgreso();
+  renderTopbar();
+}
+function marcarActividadHoy(){
+  const hoy = new Date().toISOString().slice(0,10);
+  if(progreso.ultimaFecha === hoy) return;
+  const ayer = new Date(Date.now()-86400000).toISOString().slice(0,10);
+  progreso.racha = (progreso.ultimaFecha === ayer) ? progreso.racha + 1 : 1;
+  progreso.ultimaFecha = hoy;
+}
+function renderTopbar(){
+  document.getElementById('rachaVal').textContent = progreso.racha;
+  document.getElementById('gemasVal').textContent = progreso.gemas;
+  document.getElementById('corazonesVal').textContent = progreso.corazones;
+}
+function registrarFallo(key){
+  if(!key) return;
+  const intervalos = [1,2,4,7,14];
+  progreso.falladas[key] = { nivel:1, proxima: new Date(Date.now()+intervalos[0]*86400000).toISOString().slice(0,10) };
+}
+function registrarAcierto(key){
+  if(!key) return;
+  const f = progreso.falladas[key];
+  if(!f) return;
+  const intervalos = [1,2,4,7,14,30];
+  const siguienteNivel = f.nivel + 1;
+  if(siguienteNivel >= intervalos.length){
+    delete progreso.falladas[key]; // dominada
+  } else {
+    f.nivel = siguienteNivel;
+    f.proxima = new Date(Date.now()+intervalos[siguienteNivel]*86400000).toISOString().slice(0,10);
+  }
+}
+function pendientesDeRepaso(){
+  const hoy = new Date().toISOString().slice(0,10);
+  return Object.keys(progreso.falladas).filter(k=>progreso.falladas[k].proxima <= hoy);
+}
+
+/* ============ PATH ============ */
+const ICONO_ESTRELLA = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.9 6.6L22 9.3l-5.2 4.8L18.2 21 12 17.3 5.8 21l1.4-6.9L2 9.3l7.1-.7L12 2z"/></svg>';
+const ICONO_CORONA = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5L3 8zm2 13h14v2H5v-2z"/></svg>';
+const ICONO_CANDADO = '<svg viewBox="0 0 24 24" fill="none" stroke="#B5B5B5" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>';
+
+function renderPath(){
+  const wrap = document.getElementById('pathScreen');
+  wrap.innerHTML = '';
+
+  const marca = document.createElement('div');
+  marca.style.cssText = 'text-align:center;font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--rosa-oscuro);margin-bottom:6px;';
+  marca.textContent = 'CELISLEGAL';
+  wrap.appendChild(marca);
+
+  const h1 = document.createElement('div');
+  h1.className = 'bloque-header';
+  h1.innerHTML = '<div class="bloque-eyebrow">Bloque I · Fundamentos</div><div class="bloque-title">Ley General de Sociedades</div>';
+  wrap.appendChild(h1);
+
+  const pendientes = pendientesDeRepaso().length;
+  if(pendientes > 0){
+    const repasoCard = document.createElement('div');
+    repasoCard.className = 'bloque-lock';
+    repasoCard.style.cssText = 'cursor:pointer;border-color:var(--rosa);margin-bottom:16px;';
+    repasoCard.onclick = abrirRepaso;
+    repasoCard.innerHTML = `<div class="candado" style="background:var(--rosa)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 12a9 9 0 0115-6.7M21 12a9 9 0 01-15 6.7"/><path d="M3 3v6h6M21 21v-6h-6"/></svg></div><div class="txt"><b>Repasar errores (${pendientes})</b>Preguntas que te costaron, para reforzarlas antes de que se olviden</div>`;
+    wrap.appendChild(repasoCard);
+  }
+
+  if(progreso.completadas.length > 0){
+    const simCard = document.createElement('div');
+    simCard.className = 'bloque-lock';
+    simCard.style.cssText = 'cursor:pointer;border-color:var(--azul);margin-bottom:16px;';
+    simCard.onclick = abrirSimulacro;
+    simCard.innerHTML = `<div class="candado" style="background:var(--azul)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><div class="txt"><b>Simulacro cronometrado</b>Preguntas mezcladas de lo que ya diste, contrarreloj</div>`;
+    wrap.appendChild(simCard);
+  }
+
+  const nodos = document.createElement('div');
+  nodos.className = 'nodos';
+  LECCIONES.forEach((lec, i)=>{
+    const hecha = progreso.completadas.includes(lec.id);
+    const div = document.createElement('div');
+    div.className = 'nodo-wrap';
+    div.innerHTML = `
+      <button class="nodo ${hecha?'done':''}" onclick="abrirLeccion('${lec.id}')">${hecha?ICONO_CORONA:ICONO_ESTRELLA}</button>
+      <div class="nodo-label">${lec.titulo}</div>`;
+    nodos.appendChild(div);
+  });
+  wrap.appendChild(nodos);
+
+  const bloques = [
+    ['Bloque II','Los tipos — SRL, SA, SAS'],
+    ['Bloque III','Órganos y vida societaria'],
+    ['Bloque IV','Vos frente al expediente — IGJ'],
+    ['Bloque V','Para cuando asesores']
+  ];
+  const contBloques = document.createElement('div');
+  contBloques.style.marginTop = '40px';
+  contBloques.style.display = 'flex';
+  contBloques.style.flexDirection = 'column';
+  contBloques.style.gap = '12px';
+  bloques.forEach(([eyebrow,titulo])=>{
+    const b = document.createElement('div');
+    b.className = 'bloque-lock';
+    b.innerHTML = `<div class="candado">${ICONO_CANDADO}</div><div class="txt"><b>${titulo}</b>${eyebrow} · se habilita al terminar el bloque anterior</div>`;
+    contBloques.appendChild(b);
+  });
+  wrap.appendChild(contBloques);
+
+  const pie = document.createElement('div');
+  pie.style.cssText = 'text-align:center;margin-top:36px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--texto-suave);';
+  pie.textContent = '© ' + new Date().getFullYear() + ' CelisLegal — Repaso de Sociedades';
+  wrap.appendChild(pie);
+}
+
+/* ============ LECCIÓN / REPASO / SIMULACRO ============ */
+const ICONO_CORAZON = '<svg class="icon" viewBox="0 0 24 24" fill="#FF4B4B"><path d="M12 21s-7.5-4.6-10-9.2C.5 8.5 2 5 5.5 5c2 0 3.4 1.1 4.2 2.3.3.4.5.9.7 1.3.2-.4.4-.9.7-1.3C11.9 6.1 13.3 5 15.3 5 18.8 5 20.3 8.5 19.8 11.8 17.3 16.4 12 21 12 21z"/></svg>';
+const ICONO_RELOJ = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#1CB0F6" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+
+let leccionActual = null, indiceEj = 0, aciertos = 0, fallados = [], vidaLeccion = 5;
+let listaEjercicios = [], modoActual = 'leccion';
+let timerInterval = null, tiempoRestante = 0;
+
+function prepararEjercicios(leccion){
+  return leccion.ejercicios.map((ej,idx)=>({
+    ...ej,
+    badge: ej.badge || leccion.badge,
+    badgeTxt: ej.badgeTxt || leccion.badgeTxt,
+    key: `${leccion.id}_${idx}`
+  }));
+}
+
+function abrirLeccion(id){
+  recalcularCorazones();
+  if(progreso.corazones <= 0){ alert('Sin corazones por ahora. Se recargan solos con el tiempo — mirá tu perfil para ver cuánto falta.'); return; }
+  leccionActual = LECCIONES.find(l=>l.id===id);
+  modoActual = 'leccion';
+  listaEjercicios = prepararEjercicios(leccionActual);
+  indiceEj = 0; aciertos = 0; fallados = []; vidaLeccion = progreso.corazones;
+  document.getElementById('vidaWrap').innerHTML = ICONO_CORAZON + '<span id="vidaVal">' + vidaLeccion + '</span>';
+  document.getElementById('pathScreen').style.display='none';
+  document.getElementById('lessonScreen').classList.add('activa');
+  renderEjercicio();
+}
+function salirLeccion(){
+  detenerTimer();
+  document.getElementById('lessonScreen').classList.remove('activa');
+  document.getElementById('pathScreen').style.display='block';
+  guardarProgreso();
+}
+function actualizarBarra(){
+  const pct = Math.round((indiceEj/listaEjercicios.length)*100);
+  document.getElementById('barraProgreso').style.width = pct+'%';
+}
+
+function renderEjercicio(){
+  actualizarBarra();
+  if(modoActual !== 'simulacro'){
+    const vv = document.getElementById('vidaVal');
+    if(vv) vv.textContent = vidaLeccion;
+  }
+  if(indiceEj >= listaEjercicios.length){ return terminarLeccion(); }
+  const ej = listaEjercicios[indiceEj];
+  const cont = document.getElementById('tarjetaContenido');
+
+  if(ej.tipo === 'apunte'){
+    cont.innerHTML = `
+      <span class="badge ${ej.badge}">${ej.badgeTxt}</span>
+      <div class="apunte-texto">${ej.texto}</div>
+      <div class="tarjeta-btn">
+        <button class="btn-grande verde" onclick="siguiente()">Entendido</button>
+      </div>`;
+    return;
+  }
+
+  let opcionesHtml = '';
+  if(ej.tipo === 'mc'){
+    opcionesHtml = '<div class="opciones">' + ej.opciones.map((o,i)=>
+      `<button class="opcion" data-i="${i}" onclick="responder(${i})">${o}</button>`).join('') + '</div>';
+  } else if(ej.tipo === 'vf'){
+    opcionesHtml = `<div class="opciones dos-col">
+      <button class="opcion vf" data-i="true" onclick="responder(true)">Verdadero</button>
+      <button class="opcion vf" data-i="false" onclick="responder(false)">Falso</button>
+    </div>`;
+  }
+  cont.innerHTML = `
+    <span class="badge ${ej.badge}">${ej.badgeTxt}</span>
+    <div class="consigna">${ej.pregunta}</div>
+    ${opcionesHtml}
+    <div class="pie-feedback" id="feedback"></div>`;
+}
+
+function responder(valor){
+  const ej = listaEjercicios[indiceEj];
+  const esCorrecta = (valor === ej.correcta);
+  const botones = document.querySelectorAll('.opcion');
+  botones.forEach(b=>b.setAttribute('disabled','true'));
+
+  if(ej.tipo === 'mc'){
+    botones[ej.correcta].classList.add('correcta');
+    if(!esCorrecta) botones[valor].classList.add('incorrecta');
+  } else {
+    const idxCorrecta = ej.correcta === true ? 0 : 1;
+    botones[idxCorrecta].classList.add('correcta');
+    if(!esCorrecta) botones[valor===true?0:1].classList.add('incorrecta');
+  }
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'pie-feedback mostrar ' + (esCorrecta?'ok':'mal');
+  if(esCorrecta){
+    aciertos++;
+    if(modoActual === 'repaso') registrarAcierto(ej.key);
+    fb.innerHTML = `
+      <div class="sello-linea ok">✓ INSCRIPTO — correcto</div>
+      <div class="explicacion"><b>Por qué</b>${ej.explicacion}</div>
+      <button class="btn-grande verde" onclick="siguiente()">Continuar</button>`;
+  } else {
+    if(modoActual !== 'simulacro') perderCorazon();
+    fallados.push(ej.pregunta);
+    registrarFallo(ej.key);
+    fb.innerHTML = `
+      <div class="sello-linea mal">✕ OBSERVADO — no era esa</div>
+      <div class="explicacion"><b>Por qué</b>${ej.explicacion}</div>
+      <button class="btn-grande verde" onclick="siguiente()">Continuar</button>`;
+  }
+}
+
+function siguiente(){
+  indiceEj++;
+  if(modoActual !== 'simulacro' && vidaLeccion <= 0 && indiceEj < listaEjercicios.length){
+    return terminarLeccion(true);
+  }
+  renderEjercicio();
+}
+
+function terminarLeccion(sinVidas){
+  detenerTimer();
+  document.getElementById('lessonScreen').classList.remove('activa');
+  const total = listaEjercicios.filter(e=>e.tipo!=='apunte').length;
+  const xpGanado = sinVidas ? Math.max(5, aciertos*10) : aciertos*10 + 10;
+
+  if(modoActual === 'leccion' && !sinVidas && !progreso.completadas.includes(leccionActual.id)){
+    progreso.completadas.push(leccionActual.id);
+  }
+  progreso.gemas += xpGanado;
+  if(modoActual !== 'simulacro') progreso.corazones = vidaLeccion;
+  if(!sinVidas) marcarActividadHoy();
+  guardarProgreso();
+  renderTopbar();
+
+  let titulo, subtitulo;
+  if(modoActual === 'repaso'){
+    titulo = sinVidas ? 'Sin corazones' : '¡Repaso completo!';
+    subtitulo = 'Errores reforzados';
+  } else if(modoActual === 'simulacro'){
+    titulo = sinVidas ? '¡Se acabó el tiempo!' : '¡Simulacro completo!';
+    subtitulo = 'Modo cronometrado';
+  } else {
+    titulo = sinVidas ? 'Sin corazones' : '¡Lección completa!';
+    subtitulo = leccionActual.titulo;
+  }
+
+  const r = document.getElementById('resultScreen');
+  r.classList.add('activa');
+  r.innerHTML = `
+    <svg class="medalla" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="11" fill="${sinVidas?'#FFDFE0':'#FFF3D6'}" stroke="${sinVidas?'#FF4B4B':'#FFC800'}" stroke-width="1.5"/>
+      <path d="M8 12.5l2.5 2.5L16 9.5" stroke="${sinVidas?'#FF4B4B':'#E6AC00'}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>${titulo}</h1>
+    <p>${subtitulo}</p>
+    <div class="stats-final">
+      <div class="stat-card xp"><div class="num">+${xpGanado}</div><div class="lbl">Gemas</div></div>
+      <div class="stat-card aciertos"><div class="num">${aciertos}/${total}</div><div class="lbl">Aciertos</div></div>
+      <div class="stat-card racha"><div class="num">${progreso.racha}</div><div class="lbl">Racha</div></div>
+    </div>
+    ${fallados.length ? `<div class="repasar-lista"><h3>Para repasar</h3>${fallados.map(f=>`<li>${f}</li>`).join('')}</div>` : ''}
+    <button class="btn-grande verde" onclick="volverAlCamino()">Seguir</button>
+  `;
+}
+
+function abrirRepaso(){
+  recalcularCorazones();
+  const claves = pendientesDeRepaso();
+  if(progreso.corazones <= 0){ alert('Sin corazones por ahora. Se recargan solos con el tiempo.'); return; }
+  const lista = claves.map(key=>{
+    const [leccionId, idxStr] = key.split('_');
+    const lec = LECCIONES.find(l=>l.id===leccionId);
+    if(!lec) return null;
+    const ej = lec.ejercicios[parseInt(idxStr,10)];
+    if(!ej) return null;
+    return { ...ej, badge: ej.badge||lec.badge, badgeTxt: ej.badgeTxt||lec.badgeTxt, key };
+  }).filter(Boolean);
+  if(lista.length === 0){ alert('No hay repasos pendientes todavía — volvé más tarde.'); return; }
+  modoActual = 'repaso';
+  listaEjercicios = lista;
+  indiceEj = 0; aciertos = 0; fallados = []; vidaLeccion = progreso.corazones;
+  document.getElementById('vidaWrap').innerHTML = ICONO_CORAZON + '<span id="vidaVal">' + vidaLeccion + '</span>';
+  document.getElementById('pathScreen').style.display='none';
+  document.getElementById('lessonScreen').classList.add('activa');
+  renderEjercicio();
+}
+
+function abrirSimulacro(){
+  const todas = [];
+  LECCIONES.forEach(lec=>{ prepararEjercicios(lec).forEach(ej=>{ if(ej.tipo!=='apunte') todas.push(ej); }); });
+  if(todas.length === 0){ alert('Todavía no hay preguntas suficientes para armar un simulacro.'); return; }
+  const mezcladas = todas.sort(()=>Math.random()-0.5).slice(0, Math.min(10, todas.length));
+  modoActual = 'simulacro';
+  listaEjercicios = mezcladas;
+  indiceEj = 0; aciertos = 0; fallados = []; vidaLeccion = 999;
+  document.getElementById('vidaWrap').innerHTML = ICONO_RELOJ + '<span id="vidaVal">5:00</span>';
+  document.getElementById('pathScreen').style.display='none';
+  document.getElementById('lessonScreen').classList.add('activa');
+  iniciarTimer(300);
+  renderEjercicio();
+}
+
+function iniciarTimer(segundos){
+  detenerTimer();
+  tiempoRestante = segundos;
+  actualizarTimerUI();
+  timerInterval = setInterval(()=>{
+    tiempoRestante--;
+    actualizarTimerUI();
+    if(tiempoRestante <= 0){ detenerTimer(); terminarLeccion(true); }
+  }, 1000);
+}
+function detenerTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval = null; } }
+function actualizarTimerUI(){
+  const min = Math.floor(Math.max(0,tiempoRestante)/60);
+  const seg = String(Math.max(0,tiempoRestante)%60).padStart(2,'0');
+  const el = document.getElementById('vidaVal');
+  if(el) el.textContent = `${min}:${seg}`;
+}
+
+function volverAlCamino(){
+  document.getElementById('resultScreen').classList.remove('activa');
+  document.getElementById('pathScreen').style.display='block';
+  renderPath();
+}
+
+/* ============ PERFIL (nombre + avatar) ============ */
+const COLORES_AVATAR = ['#FF4F9A','#1CB0F6','#FFC800','#58CC02','#CE82FF','#FF9600'];
+let PERFIL = null, colorElegido = COLORES_AVATAR[0];
+
+async function cargarPerfil(){
+  try{
+    const g = localStorage.getItem('perfil-sociedades-duo');
+    if(g) PERFIL = JSON.parse(g);
+  }catch(e){}
+}
+async function guardarPerfil(){
+  try{ localStorage.setItem('perfil-sociedades-duo', JSON.stringify(PERFIL)); }catch(e){}
+}
+function iniciales(nombre){
+  return nombre.trim().split(/\s+/).slice(0,2).map(p=>p[0].toUpperCase()).join('');
+}
+function renderAvatarTopbar(){
+  if(!PERFIL) return;
+  const mini = document.getElementById('avatarMini');
+  mini.style.background = PERFIL.color;
+  mini.textContent = iniciales(PERFIL.nombre);
+  document.getElementById('nombreTop').textContent = PERFIL.nombre.split(' ')[0];
+}
+function renderPaleta(){
+  const cont = document.getElementById('paletaColores');
+  cont.innerHTML = COLORES_AVATAR.map(c=>
+    `<button class="color-chip ${c===colorElegido?'sel':''}" style="background:${c}" onclick="elegirColor('${c}')"></button>`).join('');
+  document.getElementById('avatarPreview').style.background = colorElegido;
+}
+function elegirColor(c){ colorElegido = c; renderPaleta(); }
+function actualizarPreviewIniciales(){
+  const nombre = document.getElementById('inputNombre').value;
+  document.getElementById('avatarPreview').textContent = nombre.trim() ? iniciales(nombre) : '?';
+  document.getElementById('btnEmpezarPerfil').disabled = !nombre.trim();
+}
+function confirmarPerfil(){
+  const nombre = document.getElementById('inputNombre').value.trim();
+  if(!nombre) return;
+  PERFIL = { nombre, color: colorElegido };
+  guardarPerfil();
+  document.getElementById('profileScreen').classList.remove('activa');
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('pathScreen').style.display='block';
+  renderAvatarTopbar();
+  renderPath();
+}
+function editarPerfil(){
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('pathScreen').style.display='none';
+  document.getElementById('lessonScreen').classList.remove('activa');
+  document.getElementById('resultScreen').classList.remove('activa');
+  document.getElementById('progressScreen').classList.remove('activa');
+  document.getElementById('inputNombre').value = PERFIL ? PERFIL.nombre : '';
+  colorElegido = PERFIL ? PERFIL.color : COLORES_AVATAR[0];
+  renderPaleta();
+  actualizarPreviewIniciales();
+  document.getElementById('profileScreen').classList.add('activa');
+}
+
+function abrirProgreso(){
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('pathScreen').style.display='none';
+  renderProgreso();
+  document.getElementById('progressScreen').classList.add('activa');
+}
+function cerrarProgreso(){
+  document.getElementById('progressScreen').classList.remove('activa');
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('pathScreen').style.display='block';
+}
+function renderProgreso(){
+  const completadas = progreso.completadas.length;
+  const total = LECCIONES.length;
+  recalcularCorazones();
+  guardarProgreso();
+  let notaCorazones = '';
+  if(progreso.corazones < 5 && progreso.proximoCorazon){
+    const faltan = Math.max(0, progreso.proximoCorazon - Date.now());
+    const horas = Math.floor(faltan/3600000);
+    const mins = Math.floor((faltan%3600000)/60000);
+    notaCorazones = `<p style="margin-top:-18px;margin-bottom:26px;">Próximo corazón en ${horas>0?horas+'h ':''}${mins}min</p>`;
+  }
+  const r = document.getElementById('progressScreen');
+  r.innerHTML = `
+    <div class="avatar-preview" style="background:${PERFIL.color}">${iniciales(PERFIL.nombre)}</div>
+    <h1>${PERFIL.nombre}</h1>
+    <p>Tu progreso en el repaso de Sociedades</p>
+    ${notaCorazones}
+    <div class="stats-final">
+      <div class="stat-card xp"><div class="num">${progreso.gemas}</div><div class="lbl">Gemas totales</div></div>
+      <div class="stat-card racha"><div class="num">${progreso.racha}</div><div class="lbl">Racha</div></div>
+      <div class="stat-card aciertos"><div class="num">${completadas}/${total}</div><div class="lbl">Lecciones</div></div>
+    </div>
+    <div class="repasar-lista">
+      <h3>Bloque I · Fundamentos</h3>
+      ${LECCIONES.map(l=>`<li>${progreso.completadas.includes(l.id)?'✓ ':'○ '}${l.titulo}</li>`).join('')}
+    </div>
+    <button class="btn-grande verde" onclick="cerrarProgreso()">Volver</button>
+    <div style="margin-top:16px;font-size:12px;font-weight:800;color:var(--texto-suave);cursor:pointer;" onclick="editarPerfil()">Editar perfil</div>
+    <div style="margin-top:22px;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--texto-suave);">by Bren Celis</div>
+  `;
+}
+
+/* ============ BUSCADOR DE ARTÍCULOS ============ */
+const ARTICULOS = [
+  { ref:'Art. 1 LGS', texto:'Concepto: organización + aportes + participar de beneficios y soportar pérdidas. Unipersonalidad: solo SA (y SAS, por fuera de la LGS, vía Ley 27.349). No puede constituirse por otra sociedad unipersonal.' },
+  { ref:'Art. 2 LGS', texto:'Sujeto de derecho: la sociedad lo es desde este artículo, sin condicionarlo a la inscripción registral.' },
+  { ref:'Art. 7 LGS', texto:'Regularidad: la sociedad se considera regularmente constituida recién con su inscripción en el Registro Público.' },
+  { ref:'Art. 11 inc. 4 LGS', texto:'En sociedades unipersonales, el capital debe integrarse totalmente en el acto constitutivo.' },
+  { ref:'Art. 17 LGS', texto:'Atipicidad y omisión de requisitos esenciales: remite al régimen de la Sección IV.' },
+  { ref:'Arts. 21 a 26 LGS (Sección IV)', texto:'Sociedades no constituidas regularmente: tienen personalidad jurídica, pueden ser titulares de bienes registrables, y se pueden subsanar en cualquier momento (art. 25).' },
+  { ref:'Art. 28 LGS', texto:'Socios herederos menores, incapaces o con capacidad restringida: solo pueden serlo con responsabilidad limitada al aporte.' },
+  { ref:'RG IGJ 15/2024', texto:'Normas de la IGJ. Publicada 16/07/2024, vigente desde el 1° de noviembre de 2024. Reemplazó a la RG 7/2015.' },
+  { ref:'RG IGJ 1, 3 y 4/2026', texto:'Modificaciones 2026 a la RG 15/2024: garantía de administradores (1/2026), documentación de administradores (3/2026), sociedades extranjeras (4/2026).' },
+  { ref:'RG IGJ 5, 6, 7 y 9/2026', texto:'Digitalización plena del registro: Plancha de Inscripción Digital sin copias en papel (5/2026, vigente desde 3/06/2026), prórroga de moratoria de balances (6/2026), SODA — Sistema Online de Documentación Abierta (7/2026), y presentación de estados contables (9/2026).' },
+  { ref:'Res. UIF 112/2021', texto:'Define beneficiario final: persona humana con 10% o más del capital o los derechos de voto (antes era 20%), o que ejerce control final por otros medios. Umbral vigente, sin cambios.' },
+  { ref:'Res. UIF 37/2026', texto:'Digitalización total de la registración de sujetos obligados (incluidos escribanos) vía sistema SRO+, con declaración jurada detallada de beneficiarios finales. Publicada 14/04/2026.' },
+  { ref:'Disp. DPPJ 306/2025 y 19/2026', texto:'Digitalización obligatoria de trámites en la Provincia de Buenos Aires: constitución y trámites posteriores (306/2025) y documentación asamblearia y normalización (19/2026, desde 1° de junio de 2026).' }
+];
+function abrirBuscador(){
+  document.getElementById('drawer').innerHTML = `
+    <div class="drawer-header">
+      <h2>Buscar artículo</h2>
+      <svg style="width:22px;height:22px;cursor:pointer;color:var(--texto-suave)" onclick="cerrarTemario()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+    </div>
+    <input class="input-nombre" id="inputBuscar" placeholder="Ej: art. 28, beneficiario final..." oninput="actualizarResultadosBuscador()" style="margin-bottom:18px;text-align:left;">
+    <div id="resultadosBuscador"></div>
+  `;
+  document.getElementById('drawer').classList.add('abierto');
+  document.getElementById('overlay').classList.add('abierto');
+  actualizarResultadosBuscador();
+  setTimeout(()=>document.getElementById('inputBuscar')?.focus(), 60);
+}
+function actualizarResultadosBuscador(){
+  const val = (document.getElementById('inputBuscar')?.value || '').toLowerCase();
+  const resultados = ARTICULOS.filter(a=>a.ref.toLowerCase().includes(val) || a.texto.toLowerCase().includes(val));
+  document.getElementById('resultadosBuscador').innerHTML = resultados.map(a=>
+    `<div class="temario-bloque"><div class="tit">${a.ref}</div><div style="font-size:13px;color:var(--texto);font-weight:600;line-height:1.55;">${a.texto}</div></div>`
+  ).join('') || '<div class="drawer-sub">Sin resultados para tu búsqueda.</div>';
+}
+
+/* ============ TEMARIO (mapa del programa completo) ============ */
+const TEMARIO_RESTO = [
+  { bloque:'Bloque II · Los tipos', modulos:['SRL: constitución, cuotas, cesión, gerencia','SA: acto constitutivo, capital, acciones','SAS y Ley 27.349'] },
+  { bloque:'Bloque III · Órganos y vida societaria', modulos:['Administración y representación','Asambleas y directorio','Reorganización, disolución y liquidación'] },
+  { bloque:'Bloque IV · Vos frente al expediente', modulos:['Registro Público e IGJ: procedimiento','Documentación habilitante notarial','Dictámenes de precalificación','Beneficiario final, UIF y el notario obligado'] },
+  { bloque:'Bloque V · Para cuando asesores', modulos:['Contabilidad societaria para abogados','Conflicto societario','Sociedades constituidas en el extranjero'] }
+];
+function abrirTemario(){
+  renderTemario();
+  document.getElementById('drawer').classList.add('abierto');
+  document.getElementById('overlay').classList.add('abierto');
+}
+function cerrarTemario(){
+  document.getElementById('drawer').classList.remove('abierto');
+  document.getElementById('overlay').classList.remove('abierto');
+}
+function renderTemario(){
+  const hechas = progreso.completadas.length;
+  const total = LECCIONES.length;
+  const pct = Math.round((hechas/total)*100);
+  const d = document.getElementById('drawer');
+  d.innerHTML = `
+    <div class="drawer-header">
+      <h2>Temario</h2>
+      <svg style="width:22px;height:22px;cursor:pointer;color:var(--texto-suave)" onclick="cerrarTemario()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+    </div>
+    <div class="drawer-sub">Mapeado contra el programa del Colegio de Escribanos, completado con el temario de la UBA donde el Colegio no llega.</div>
+    <div class="temario-bloque activo">
+      <div class="tit">Bloque I · Fundamentos</div>
+      <div class="prog">${pct}% completado · ${hechas}/${total} lecciones</div>
+      <div class="barra-mini"><i style="width:${pct}%"></i></div>
+      <ul>${LECCIONES.map(l=>`<li>${progreso.completadas.includes(l.id)?'✓ ':'· '}${l.titulo}</li>`).join('')}</ul>
+    </div>
+    ${TEMARIO_RESTO.map(b=>`
+      <div class="temario-bloque">
+        <div class="tit">${b.bloque}</div>
+        <div class="prog pend">Próximamente</div>
+        <ul>${b.modulos.map(m=>`<li>· ${m}</li>`).join('')}</ul>
+      </div>`).join('')}
+  `;
+}
+async function iniciarApp(){
+  await cargarPerfil();
+  await cargarProgreso();
+  if(!PERFIL){
+    renderPaleta();
+    document.getElementById('profileScreen').classList.add('activa');
+  } else {
+    document.getElementById('topbar').style.display='flex';
+    document.getElementById('pathScreen').style.display='block';
+    renderAvatarTopbar();
+    renderPath();
+  }
+  setInterval(()=>{ recalcularCorazones(); guardarProgreso(); renderTopbar(); }, 60000);
+}
+iniciarApp();
+</script>
+</body>
+</html>
